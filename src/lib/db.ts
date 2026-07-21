@@ -21,14 +21,18 @@ function createPool() {
   });
 }
 
-// Reuse the pool across hot reloads in dev / across lambda invocations
-export const pool = global._pgPool ?? createPool();
-if (process.env.NODE_ENV !== "production") {
-  global._pgPool = pool;
+// Lazily create the pool on first use so it is NOT instantiated at
+// module import time (e.g. during `next build` page-data collection,
+// where DATABASE_URL is not available).
+export function getPool(): Pool {
+  if (!global._pgPool) {
+    global._pgPool = createPool();
+  }
+  return global._pgPool;
 }
 
 export async function query<T = any>(text: string, params?: any[]): Promise<T[]> {
-  const res = await pool.query(text, params);
+  const res = await getPool().query(text, params);
   return res.rows as T[];
 }
 

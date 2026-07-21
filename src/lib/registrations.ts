@@ -1,4 +1,4 @@
-import { pool, query, queryOne } from "./db";
+import { getPool, query, queryOne } from "./db";
 import { getSettings, tierForPosition } from "./settings";
 
 export interface RegistrationInput {
@@ -125,7 +125,7 @@ export async function confirmRegistration(
   id: number,
   adminId: number
 ): Promise<Registration> {
-  const client = await pool.connect();
+  const client = await getPool().connect();
   try {
     await client.query("BEGIN");
 
