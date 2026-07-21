@@ -21,11 +21,18 @@ function createPool() {
   });
 }
 
+<<<<<<< HEAD
 // Lazy singleton: the pool is only created the first time it's actually
 // needed (at request time), never at module-import/build time. This matters
 // because Next.js imports this file while analyzing routes during the build,
 // before hosts like Railway/Vercel have injected DATABASE_URL.
 function getPool(): Pool {
+=======
+// Lazily create the pool on first use so it is NOT instantiated at
+// module import time (e.g. during `next build` page-data collection,
+// where DATABASE_URL is not available).
+export function getPool(): Pool {
+>>>>>>> 8296b560ae69fbc5eb23de84732e010fbbe10c9e
   if (!global._pgPool) {
     global._pgPool = createPool();
   }

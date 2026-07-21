@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import { getClient, query, queryOne } from "./db";
+=======
+import { getPool, query, queryOne } from "./db";
+>>>>>>> 8296b560ae69fbc5eb23de84732e010fbbe10c9e
 import { getSettings, tierForPosition } from "./settings";
 
 export interface RegistrationInput {
@@ -125,7 +129,11 @@ export async function confirmRegistration(
   id: number,
   adminId: number
 ): Promise<Registration> {
+<<<<<<< HEAD
   const client = await getClient();
+=======
+  const client = await getPool().connect();
+>>>>>>> 8296b560ae69fbc5eb23de84732e010fbbe10c9e
   try {
     await client.query("BEGIN");
 
