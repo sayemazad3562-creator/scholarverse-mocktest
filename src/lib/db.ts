@@ -9,7 +9,7 @@ function createPool() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
     throw new Error(
-      "DATABASE_URL is not set. Add it to your .env.local (see .env.example)."
+      "DATABASE_URL is not set. Add it in your Railway/Vercel project variables (see .env.example)."
     );
   }
   return new Pool({
@@ -21,18 +21,27 @@ function createPool() {
   });
 }
 
-// Reuse the pool across hot reloads in dev / across lambda invocations
-export const pool = global._pgPool ?? createPool();
-if (process.env.NODE_ENV !== "production") {
-  global._pgPool = pool;
+// Lazy singleton: the pool is only created the first time it's actually
+// needed (at request time), never at module-import/build time. This matters
+// because Next.js imports this file while analyzing routes during the build,
+// before hosts like Railway/Vercel have injected DATABASE_URL.
+function getPool(): Pool {
+  if (!global._pgPool) {
+    global._pgPool = createPool();
+  }
+  return global._pgPool;
 }
 
 export async function query<T = any>(text: string, params?: any[]): Promise<T[]> {
-  const res = await pool.query(text, params);
+  const res = await getPool().query(text, params);
   return res.rows as T[];
 }
 
 export async function queryOne<T = any>(text: string, params?: any[]): Promise<T | null> {
   const rows = await query<T>(text, params);
   return rows[0] ?? null;
+}
+
+export async function getClient() {
+  return getPool().connect();
 }
